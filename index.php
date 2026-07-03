@@ -14,11 +14,11 @@ $products = [];
 $shops = [];
 try {
     if ($platform === 'shopee') {
-        $shop_sql = "SELECT DISTINCT shop_name FROM shopee_product_mapping WHERE shop_name IS NOT NULL ORDER BY shop_name ASC";
+        $shop_sql = "SELECT DISTINCT TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) FROM shopee_product_mapping WHERE shop_name IS NOT NULL ORDER BY 1 ASC";
     } elseif ($platform === 'lazada') {
-        $shop_sql = "SELECT DISTINCT shop_name FROM lazada_product_mapping WHERE shop_name IS NOT NULL ORDER BY shop_name ASC";
+        $shop_sql = "SELECT DISTINCT TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) FROM lazada_product_mapping WHERE shop_name IS NOT NULL ORDER BY 1 ASC";
     } elseif ($platform === 'tiktok') {
-        $shop_sql = "SELECT DISTINCT shop_name FROM tiktok_product_items WHERE shop_name IS NOT NULL ORDER BY shop_name ASC";
+        $shop_sql = "SELECT DISTINCT TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) FROM tiktok_product_items WHERE shop_name IS NOT NULL ORDER BY 1 ASC";
     }
     $shops = $pdo->query($shop_sql)->fetchAll(PDO::FETCH_COLUMN);
 } catch (PDOException $e) {
@@ -32,7 +32,7 @@ if ($search_sku !== '' || $selected_shop !== '') {
         $params[':sku'] = '%' . $search_sku . '%';
     }
     if ($selected_shop !== '') {
-        $where_clauses[] = "shop_name = :shop";
+        $where_clauses[] = "TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) = :shop";
         $params[':shop'] = $selected_shop;
     }
     $where_sql = implode(" AND ", $where_clauses);
@@ -417,10 +417,6 @@ $cfg = $platformConfig[$platform];
         document.addEventListener('DOMContentLoaded', function() {
             const updateUrl     = '<?= $cfg['updateUrl'] ?>';
             const platformClass = 'sync-active-<?= $platform ?>';
-            const platform      = '<?= $platform ?>';
-            const platformName  = '<?= $cfg['name'] ?>';
-            const syncTotal     = <?= $sync_total ?>;
-            const activeCount   = document.getElementById('bulk-active-count');
 
             // ── Per-row toggle ──────────────────────────────────────
             document.querySelectorAll('.sync-toggle').forEach(toggle => {
@@ -439,8 +435,6 @@ $cfg = $platformConfig[$platform];
                     .then(data => {
                         if (data.success) {
                             row.classList.toggle(platformClass, active);
-                            const cur = parseInt(activeCount.textContent) || 0;
-                            activeCount.textContent = active ? cur + 1 : Math.max(0, cur - 1);
                         } else {
                             alert('ผิดพลาด: ' + (data.error || 'Unknown'));
                             this.checked = !active;
@@ -451,82 +445,6 @@ $cfg = $platformConfig[$platform];
                 });
             });
 
-            // ── Helper: call bulk API then update visible rows ───────
-            function callBulk(isActive, shopName, btn1, btn2, onSuccess) {
-                btn1.disabled = btn2.disabled = true;
-                const origText1 = btn1.textContent;
-                const origText2 = btn2.textContent;
-                btn1.textContent = btn2.textContent = 'กำลังดำเนินการ...';
-
-                const body = { platform, is_sync_active: isActive };
-                if (shopName) body.shop_name = shopName;
-
-                fetch('update_bulk_sync.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(body)
-                })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        onSuccess(data.affected);
-                    } else {
-                        alert('ผิดพลาด: ' + (data.error || 'Unknown'));
-                    }
-                })
-                .catch(() => alert('เชื่อมต่อไม่สำเร็จ'))
-                .finally(() => {
-                    btn1.disabled = btn2.disabled = false;
-                    btn1.textContent = origText1;
-                    btn2.textContent = origText2;
-                });
-            }
-
-            // ── By Platform ─────────────────────────────────────────
-            const btnEnable  = document.getElementById('btn-enable-all');
-            const btnDisable = document.getElementById('btn-disable-all');
-
-            function bulkByPlatform(isActive) {
-                const label = isActive ? 'เปิด' : 'ปิด';
-                if (!confirm(`${label} Sync ทั้งหมด ${syncTotal} รายการของ ${platformName}?`)) return;
-                callBulk(isActive, null, btnEnable, btnDisable, () => {
-                    activeCount.textContent = isActive ? syncTotal : 0;
-                    document.querySelectorAll('.sync-toggle').forEach(t => {
-                        t.checked = isActive;
-                        const row = document.getElementById('row-' + t.dataset.id);
-                        if (row) row.classList.toggle(platformClass, isActive);
-                    });
-                });
-            }
-
-            btnEnable.addEventListener('click',  () => bulkByPlatform(true));
-            btnDisable.addEventListener('click', () => bulkByPlatform(false));
-
-            // ── By Shop ─────────────────────────────────────────────
-            const shopSelect   = document.getElementById('bulk-shop-select');
-            const btnShopOn    = document.getElementById('btn-shop-enable');
-            const btnShopOff   = document.getElementById('btn-shop-disable');
-
-            function bulkByShop(isActive) {
-                const shop = shopSelect.value;
-                if (!shop) { alert('กรุณาเลือกร้านค้าก่อน'); return; }
-                const label = isActive ? 'เปิด' : 'ปิด';
-                if (!confirm(`${label} Sync ทั้งหมดของร้าน "${shop}"?`)) return;
-                callBulk(isActive, shop, btnShopOn, btnShopOff, (affected) => {
-                    let delta = 0;
-                    document.querySelectorAll(`tr[data-shop="${CSS.escape(shop)}"] .sync-toggle`).forEach(t => {
-                        if (t.checked !== isActive) delta += isActive ? 1 : -1;
-                        t.checked = isActive;
-                        const row = document.getElementById('row-' + t.dataset.id);
-                        if (row) row.classList.toggle(platformClass, isActive);
-                    });
-                    const cur = parseInt(activeCount.textContent) || 0;
-                    activeCount.textContent = Math.max(0, cur + delta);
-                });
-            }
-
-            btnShopOn.addEventListener('click',  () => bulkByShop(true));
-            btnShopOff.addEventListener('click', () => bulkByShop(false));
         });
     </script>
 </body>

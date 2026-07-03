@@ -19,9 +19,9 @@ $cntAll    = $cntShopee + $cntLazada + $cntTiktok + $cntWoo;
 
 // ── Shops per platform (for bulk by-shop dropdowns) ──────────────
 $allShops = [
-    'shopee' => $pdo->query("SELECT DISTINCT shop_name FROM shopee_product_mapping WHERE shop_name IS NOT NULL ORDER BY shop_name")->fetchAll(PDO::FETCH_COLUMN),
-    'lazada' => $pdo->query("SELECT DISTINCT shop_name FROM lazada_product_mapping WHERE shop_name IS NOT NULL ORDER BY shop_name")->fetchAll(PDO::FETCH_COLUMN),
-    'tiktok' => $pdo->query("SELECT DISTINCT shop_name FROM tiktok_product_items   WHERE shop_name IS NOT NULL ORDER BY shop_name")->fetchAll(PDO::FETCH_COLUMN),
+    'shopee' => $pdo->query("SELECT DISTINCT TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) FROM shopee_product_mapping WHERE shop_name IS NOT NULL ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN),
+    'lazada' => $pdo->query("SELECT DISTINCT TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) FROM lazada_product_mapping WHERE shop_name IS NOT NULL ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN),
+    'tiktok' => $pdo->query("SELECT DISTINCT TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) FROM tiktok_product_items   WHERE shop_name IS NOT NULL ORDER BY 1")->fetchAll(PDO::FETCH_COLUMN),
     'woocommerce' => [],
 ];
 

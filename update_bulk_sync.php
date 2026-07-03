@@ -30,12 +30,13 @@ $shop_name = isset($input['shop_name']) && $input['shop_name'] !== '' ? $input['
 
 try {
     if ($shop_name !== null) {
-        $stmt = $pdo->prepare("UPDATE $table SET is_sync_active = :status WHERE shop_name = :shop");
-        $stmt->bindValue(':shop', $shop_name);
+        $stmt = $pdo->prepare("UPDATE $table SET is_sync_active = :status WHERE TRIM(BOTH CHR(13) || CHR(10) || ' ' FROM shop_name) = :shop");
+        $stmt->bindValue(':status', $is_sync_active, PDO::PARAM_BOOL);
+        $stmt->bindValue(':shop', $shop_name, PDO::PARAM_STR);
     } else {
         $stmt = $pdo->prepare("UPDATE $table SET is_sync_active = :status");
+        $stmt->bindValue(':status', $is_sync_active, PDO::PARAM_BOOL);
     }
-    $stmt->bindValue(':status', $is_sync_active, PDO::PARAM_BOOL);
     $stmt->execute();
 
     echo json_encode(['success' => true, 'affected' => $stmt->rowCount()]);
