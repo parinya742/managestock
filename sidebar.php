@@ -3,11 +3,13 @@
 $sidebar_active = $sidebar_active ?? 'dashboard';
 
 $nav_items = [
-    'dashboard'   => ['href' => 'index.php',        'label' => '🏠 แดชบอร์ด'],
-    'active'      => ['href' => 'active.php',        'label' => '✅ เปิดใช้งาน Sync'],
-    'not_synced'  => ['href' => 'not_synced.php',   'label' => '⏸ ยังไม่ได้ Sync'],
-    'logs'        => ['href' => 'logs.php',          'label' => '📭 ประวัติการ Sync'],
-    'woocommerce' => ['href' => 'woocommerce.php',   'label' => '🛒 WooCommerce'],
+    'dashboard'    => ['href' => 'index.php',        'label' => '🏠 แดชบอร์ด'],
+    'active'       => ['href' => 'active.php',        'label' => '✅ เปิดใช้งาน Sync'],
+    'not_synced'   => ['href' => 'not_synced.php',   'label' => '⏸ ยังไม่ได้ Sync'],
+    'logs'         => ['href' => 'logs.php',          'label' => '📭 ประวัติการ Sync'],
+    'shopee_errors' => ['href' => 'shopee_errors.php', 'label' => '🚨 Shopee Error Monitor'],
+    'iscode_stock' => ['href' => 'iscode_stock.php',  'label' => '🔍 ตรวจสอบสต็อค ISCODE'],
+    'woocommerce'  => ['href' => 'woocommerce.php',   'label' => '🛒 WooCommerce'],
 ];
 ?>
 <div class="sidebar">
