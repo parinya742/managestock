@@ -8,6 +8,8 @@ $nav_items = [
     'not_synced'   => ['href' => 'not_synced.php',   'label' => '⏸ ยังไม่ได้ Sync'],
     'logs'         => ['href' => 'logs.php',          'label' => '📭 ประวัติการ Sync'],
     'shopee_errors' => ['href' => 'shopee_errors.php', 'label' => '🚨 Shopee Error Monitor'],
+    'lazada_errors' => ['href' => 'lazada_errors.php', 'label' => '🚨 Lazada Error Monitor'],
+    'tiktok_errors' => ['href' => 'tiktok_errors.php', 'label' => '🚨 TikTok Error Monitor'],
     'iscode_stock' => ['href' => 'iscode_stock.php',  'label' => '🔍 ตรวจสอบสต็อค ISCODE'],
     'woocommerce'  => ['href' => 'woocommerce.php',   'label' => '🛒 WooCommerce'],
 ];
